@@ -60,6 +60,16 @@ function aplicarDestaques(texto, forcarInsercaoInicial = false) {
         }
     }
 
+    nome = nome.replace(/BANDEJA\s+MDF|\bMDF\b(?!\s+INTEIRIÇO)/g, termo =>
+        termo.startsWith("BANDEJA") ? termo : `${termo} INTEIRIÇO`
+    );
+
+    const montante3m = nome.includes("MONTANTE") && /\b3\s*M\b/.test(nome);
+    const longarina2000kg = nome.includes("LONGARINA") && /\b2000\s*KG\b/.test(nome);
+    if ((montante3m || longarina2000kg) && !/\bREF\b/.test(nome)) {
+        nome += " REF";
+    }
+
     // 2. Regra das Chapas (#26 e #22)
     if (forcarInsercaoInicial && !nome.includes("#")) {
         nome = nome.replace(/\bESTANTE\s+LEVE\b/g, 'ESTANTE LEVE #26');
@@ -101,6 +111,8 @@ function aplicarDestaques(texto, forcarInsercaoInicial = false) {
             nome = nome.replace(regexCor, `<span class="cor-grifada ${coresMap[cor]}">${cor}</span>`);
         }
     });
+
+    nome = nome.replace(/\bINTEIRIÇO\b/g, '<span class="inteirico-destaque">INTEIRIÇO</span>');
 
     return nome;
 }
